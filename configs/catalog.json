@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "bias_mg": {
+      "kind": "real",
+      "max": 1000000,
+      "min": -100
+    },
+    "cert_end": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "grade": {
+      "kind": "text"
+    },
+    "material": {
+      "kind": "text"
+    },
+    "nominal_mg": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "uncertainty_mg": {
+      "kind": "real",
+      "max": 1000000,
+      "min": 0
+    }
+  },
+  "market": "station",
+  "title": "标准砝码询单词典"
+}

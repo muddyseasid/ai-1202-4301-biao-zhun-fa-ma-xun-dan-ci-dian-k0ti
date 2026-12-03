@@ -1,0 +1,336 @@
+{
+  "after": [
+    {
+      "at": 1796176830,
+      "data": {},
+      "event": "service-change",
+      "kind": "block",
+      "revision": 1,
+      "target": "desk-a"
+    }
+  ],
+  "aliases": [
+    {
+      "priority": 5,
+      "target": "不锈钢砝码",
+      "term": "镜面码"
+    }
+  ],
+  "aliases_next": [
+    {
+      "priority": 7,
+      "target": "不锈钢砝码 复核",
+      "term": "镜面码"
+    }
+  ],
+  "at": 1796176800,
+  "before": [],
+  "delta": {
+    "batch": "approved-correction",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "F1级10克复核",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 2,
+        "tags": [
+          "不锈钢砝码",
+          "复核"
+        ]
+      },
+      {
+        "key": "archived-proof",
+        "revision": 2,
+        "withdraw": true
+      }
+    ]
+  },
+  "expect": {
+    "baseline": "CERTIFIED"
+  },
+  "feed": {
+    "batch": "initial-shipment",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "F1级10克",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "10克黄铜对照件，证书等级仅供巡检。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": -0.11,
+          "cert_end": 1796184000,
+          "grade": "M1",
+          "material": "brass",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.06
+        },
+        "group": "south",
+        "key": "desk-b",
+        "label": "M1级10克",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "scheduled",
+        "key": "early-proof",
+        "label": "F1级10克待生效",
+        "market": "station",
+        "opens": 1796188800,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "10克黄铜对照件，证书等级仅供巡检。",
+        "closes": 1796176740,
+        "fields": {
+          "bias_mg": -0.11,
+          "cert_end": 1796184000,
+          "grade": "M1",
+          "material": "brass",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.06
+        },
+        "group": "archived",
+        "key": "archived-proof",
+        "label": "M1级10克旧档",
+        "market": "station",
+        "opens": 1796167800,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "review",
+        "key": "restricted-proof",
+        "label": "复核留存件",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "文号互查与回执底稿",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": -0.11,
+          "cert_end": 1796184000,
+          "grade": "M1",
+          "material": "brass",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.06
+        },
+        "group": "records",
+        "key": "work-notice",
+        "label": "归档索引移交登记",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "register-bridge"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "north",
+        "key": "invalid-fields",
+        "label": "",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "north",
+        "key": "branch-external",
+        "label": "F1级10克",
+        "market": "other-branch",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "F1级10克",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "砝码 10克，证书列示修正量和扩展不确定度。工作面为抛光不锈钢。",
+        "closes": 1796205600,
+        "fields": {
+          "bias_mg": 0.08,
+          "cert_end": 1796184000,
+          "grade": "F1",
+          "material": "inox",
+          "nominal_mg": 10000,
+          "uncertainty_mg": 0.04
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "冲突来源",
+        "market": "station",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "不锈钢砝码"
+        ]
+      }
+    ]
+  },
+  "normal": {
+    "at": 1796176800,
+    "facts": {
+      "grade": "F2",
+      "materials": [
+        "inox",
+        "brass"
+      ],
+      "max_error_mg": 0.2,
+      "nominal_g": "10"
+    },
+    "limit": 6,
+    "query": "配 镜面码",
+    "request": "replay-normal"
+  }
+}
