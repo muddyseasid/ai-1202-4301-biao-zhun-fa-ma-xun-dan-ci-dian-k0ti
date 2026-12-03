@@ -30,7 +30,7 @@ def retrieve(intent, edition, frame, live):
         lanes['lexical'] = index.lexical(intent.positive,permitted)
         lanes['prefix'] = index.secondary(intent.positive,permitted)
         stable_keys = lanes['lexical'].keys() | lanes['prefix'].keys()
-        lanes['domain'] = domain_lane(index,intent,stable_keys)
+        lanes['domain'] = domain_lane(index,intent,stable_keys,permitted)
         fused = rank_fuse(lanes,max(16,frame.size*4))
         for name,(rating,paths) in sorted(fused.items(),key=lambda pair:(-pair[1][0],pair[0])):
             match = index.matched(name,intent.positive)

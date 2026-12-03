@@ -55,9 +55,63 @@ class TestRecall(Workspace):
 
     def test_exclusion_applies_to_every_channel(self):
         self.install_catalog()
-        term=self.case['feed']['rows'][0]['tags'][0]
-        result=self.search(query=self.case['normal']['query']+' -'+term)
-        self.assertEqual(result.hits,())
+        term = self.case['feed']['rows'][0]['tags'][0]
+        # Without exclusion, desk-a would survive even a textless request via
+        # value/grade backfill. The excluded tag must remove it from every lane:
+        # lexical, prefix and the domain backfill alike.
+        self.assertTrue(self.search(query='zxqvvpermuted').hits)
+        result = self.search(query='zxqvvpermuted -' + term)
+        self.assertEqual(result.hits, ())
+        self.assertEqual(sum(result.route_counts.values()), 0)
+
+    def test_domain_backfill_recovers_visible_mass_match_without_text_hit(self):
+        # TRAP-56: when the text misses, a visible item matching nominal value
+        # and grade still enters through the domain lane with no lexical overlap.
+        self.install_catalog()
+        result = self.search(query='zxqvvpermuted')
+        keys = {hit.row['key']: hit for hit in result.hits}
+        self.assertIn('desk-a', keys)
+        backfill = keys['desk-a']
+        self.assertEqual(backfill.routes, ('domain',))
+        self.assertEqual(backfill.overlap, ())
+        # The M1 brass piece cannot satisfy an F2 request and is never backfilled.
+        self.assertNotIn('work-notice', keys)
+
+    def test_backfill_respects_exclusion_terms(self):
+        self.install_catalog()
+        result = self.search(query='zxqvvpermuted -不锈钢砝码 -register-bridge')
+        self.assertEqual(result.hits, ())
+
+    def test_backfill_is_rejudged_when_the_weight_is_deactivated(self):
+        # TRAP-57: a live block removes the item from visibility, so the domain
+        # backfill that previously surfaced it can no longer reach the candidate set.
+        from massmatch.certificate_events.contracts import Signal
+        self.install_catalog()
+        before = self.search(query='zxqvvpermuted')
+        self.assertIn('desk-a', {hit.row['key'] for hit in before.hits})
+        blocked = self.search(query='zxqvvpermuted',
+                              state={'desk-a': Signal(blocked=True)})
+        self.assertEqual(blocked.hits, ())
+        # desk-b stays visible but fails the F2 grade match, so nothing backfills.
+        self.assertEqual(blocked.route_counts['domain'], 0)
+
+    def test_backfill_follows_the_published_catalog_revision(self):
+        # TRAP-57: after a new edition withdraws the item, backfill stops
+        # admitting it even though no text evidence ever pointed at it.
+        self.install_catalog()
+        follow = self.desk.stage(self.case['delta'])
+        self.desk.release({'expected': 1, 'batch': follow['batch']})
+        # desk-a is revised to revision 2 and archived-proof is withdrawn.
+        refreshed = self.search(query='zxqvvpermuted')
+        keys = {hit.row['key']: hit for hit in refreshed.hits}
+        self.assertIn('desk-a', keys)
+        self.assertEqual(keys['desk-a'].row['revision'], 2)
+        self.assertEqual(keys['desk-a'].edition, 2)
+        withdrawn = self.desk.stage({'batch': 'pull-desk-a',
+                                     'rows': [{'key': 'desk-a', 'revision': 3, 'withdraw': True}]})
+        self.desk.release({'expected': 2, 'batch': withdrawn['batch']})
+        gone = self.search(query='zxqvvpermuted')
+        self.assertEqual(gone.hits, ())
 
     def test_retrieval_is_version_bound(self):
         self.install_catalog()

@@ -29,7 +29,12 @@ class TestReceipt(Workspace):
         one=self.desk.lookup(normal,self.reader)
         mixed=self.desk.lookup_many({'queries':[{**normal,'query':'unexpectedword '*12,'request':'not-in-domain'},normal]},self.reader)
         self.assertEqual(mixed['decisions'][1],one)
-        self.assertEqual(mixed['decisions'][0]['rows'],[])
+        # The textless request is rescued only by value/grade backfill: its single
+        # row has no lexical evidence and is constructed independently of query two.
+        backfilled=mixed['decisions'][0]
+        self.assertEqual([row['key'] for row in backfilled['rows']],['desk-a'])
+        self.assertEqual(backfilled['rows'][0]['sources'],['domain'])
+        self.assertEqual(backfilled['rows'][0]['matched'],[])
 
     def test_revision_invalidates_every_stage_and_returns_from_new_process(self):
         # TRAP-54: an index built under the old dictionary cannot leak through a publish.

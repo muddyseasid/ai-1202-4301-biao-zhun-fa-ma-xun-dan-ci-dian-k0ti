@@ -17,7 +17,7 @@ def compile_result(frame, query, retrieved, decided):
     withheld = Counter()
     for violation in decided.withheld:
         withheld.update([violation.reason])
-    assessed = len(retrieved.hits)
+    assessed = len(retrieved.hits) - len(decided.truncated)
     if assessed != offered+sum(withheld.values()):
         raise RuntimeError('result ledger differs from the reviewed shortlist')
     indicators = {concept:False for concept in query.positive}
@@ -27,7 +27,10 @@ def compile_result(frame, query, retrieved, decided):
                 indicators[term] = True
     coverage = sum(indicators.values())/len(indicators) if indicators else 0
     metrics = dict(rendered=kept,eligible=offered,withheld=len(decided.withheld),
-                   considered=assessed,indexed=retrieved.pool_size,query_coverage=coverage)
+                   considered=assessed,indexed=retrieved.pool_size,query_coverage=coverage,
+                   verification_budget=decided.verify_budget,
+                   budget_truncated=len(decided.truncated),
+                   truncated_candidates=list(decided.truncated))
     return output,withheld,metrics
 
 

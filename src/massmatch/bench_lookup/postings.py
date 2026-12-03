@@ -111,22 +111,51 @@ def rank_fuse(channels, cap):
             for name, evidence in ledger.items()}
 
 
-def domain_lane(postings, intent, candidates):
-    upstream = [intent.facts.get(name) for name in ('nominal_g', 'grade', 'max_error_mg', 'materials') if name in intent.facts]
+# Domain-only backfill documents are textually silent, so their lane score is held
+# below every evidence-bearing lane entry regardless of channel score scales.
+BACKFILL_LANE_SCORE = 0.01
+
+
+def domain_lane(postings, intent, candidates, eligible):
+    facts = intent.facts
+    strict_backfill = 'nominal_g' in facts and 'grade' in facts
+    requested_nominal = requested_grade = None
+    if strict_backfill:
+        # Reuse the gate's exact mass/grade interpretation so backfill cannot
+        # admit a document the business gate would reject on the same facts.
+        from ..tolerance_gate.gate_rules import milligrams, rank_of
+        requested_nominal = milligrams(facts['nominal_g'])
+        requested_grade = rank_of(facts['grade'])
+
     def labels(value):
-        if isinstance(value, (list,tuple)):
+        if isinstance(value, (list, tuple)):
             return {searchable(str(element)) for element in value}
         return {searchable(str(value))}
-    settings = set().union(*(labels(value) for value in upstream))
+
+    settings = set().union(*(labels(value) for value in
+                             (intent.facts.get(name) for name in ('nominal_g', 'grade', 'max_error_mg', 'materials'))
+                             if value is not None))
     target = set(intent.positive)
+    text_supported = set(candidates)
     observations = {}
-    for name in sorted(candidates):
+    for name in sorted(postings.documents):
+        if name not in eligible:
+            continue
         catalog = postings.documents[name]
+        if strict_backfill:
+            # With value/grade facts on the order, the domain lane is governed by
+            # exact mass and grade matching; label overlap is already represented
+            # by the lexical and prefix lanes.
+            if name in text_supported:
+                continue
+            document = catalog['fields']
+            if document['nominal_mg'] == requested_nominal and rank_of(document['grade']) <= requested_grade:
+                observations[name] = BACKFILL_LANE_SCORE
+            continue
         fields = [labels(catalog['fields'][facet]) for facet in ('grade', 'material')]
         available = set().union(*fields)
         intersects = settings & available
         aligned = {word for word in target if any(word in term for term in available)}
-        if not intersects and not aligned:
-            continue
-        observations[name] = (len(intersects)*5+len(aligned))/(1+len(available))
+        if intersects or aligned:
+            observations[name] = (len(intersects) * 5 + len(aligned)) / (1 + len(available))
     return observations

@@ -123,6 +123,11 @@ class Principal:
         return self.role == 'operator' or self.role in audience or 'all' in audience
 
 
+def default_verification_budget(size):
+    # Mirrors the retrieval fusion depth so omitting the budget keeps the old behavior.
+    return max(16, size * 4)
+
+
 @dataclass(frozen=True)
 class RequestFrame:
     actor: Principal
@@ -132,6 +137,7 @@ class RequestFrame:
     size: int
     facts: dict
     follows: str | None
+    verify_budget: int
 
     @classmethod
     def read(cls, message, actor):
@@ -139,12 +145,15 @@ class RequestFrame:
         facts = record(message.get('facts', {}), 'facts')
         if len(facts) > 32:
             raise Problem('TOO_MANY_FACTS')
+        size = integer(message.get('limit', 5), 'limit', 1, 20)
         return cls(
             actor,
             text(message.get('query'), 'query', 280, blank=prior is not None),
             key(message.get('request'), 'request'),
             moment(message.get('at')),
-            integer(message.get('limit', 5), 'limit', 1, 20),
+            size,
             facts,
             key(prior, 'follows') if prior is not None else None,
+            integer(message.get('verify_budget', default_verification_budget(size)),
+                    'verify_budget', 1, 100),
         )

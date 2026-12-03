@@ -67,9 +67,87 @@ class TestDecision(Workspace):
         with self.assertRaisesRegex(Problem,'UNKNOWN_QUERY_FACT'):
             self.choose(facts={**self.case['normal']['facts'],'undefined-runtime-fact':123})
 
-    def test_empty_query_evidence_does_not_admit_out_of_domain_candidate(self):
+    def test_domain_backfill_still_passes_the_business_gate(self):
+        # TRAP-56: a textually silent but value/grade-matching visible item is
+        # backfilled and only delivered after the tolerance gate accepts it.
         self.install_catalog()
-        request={**self.case['normal'],'query':'zxqvvpermuted','request':'foreign-input'}
-        result=self.desk.lookup(request,self.reader)
-        self.assertEqual(result['rows'],[])
-        self.assertEqual(result['metrics']['considered'],0)
+        request = {**self.case['normal'], 'query': 'zxqvvpermuted', 'request': 'foreign-input'}
+        result = self.desk.lookup(request, self.reader)
+        self.assertEqual([row['key'] for row in result['rows']], ['desk-a'])
+        self.assertEqual(result['rows'][0]['sources'], ['domain'])
+        self.assertEqual(result['rows'][0]['matched'], [])
+        self.assertEqual(result['status'], 'matched')
+
+    def test_domain_backfill_requires_matching_nominal_and_grade(self):
+        self.install_catalog()
+        request = {**self.case['normal'],
+                   'facts': {**self.case['normal']['facts'], 'nominal_g': '20', 'grade': 'E2'},
+                   'query': 'zxqvvpermuted', 'request': 'no-domain-match'}
+        result = self.desk.lookup(request, self.reader)
+        self.assertEqual(result['rows'], [])
+        self.assertEqual(result['metrics']['considered'], 0)
+        self.assertEqual(result['status'], 'insufficient_evidence')
+
+    def _budget_catalog(self):
+        # The over-tolerance front-rankers match both query terms so the hot
+        # words genuinely outrank the compliant pieces, which match only one.
+        rows = [
+            self.weight_row(f'hot-{index}', label=f'热门件{index}', tag='热门召回',
+                            bias_mg=0.18, uncertainty_mg=0.05)
+            for index in range(3)
+        ]
+        for row in rows:
+            row['tags'] = ['热门召回', '共用词']
+        rows += [
+            self.weight_row(f'good-{index}', label=f'合规件{index}', tag='共用词',
+                            bias_mg=0.03, uncertainty_mg=0.02)
+            for index in range(2)
+        ]
+        self.publish_rows(rows, expected=0, batch='budget-shipment')
+
+    BUDGET_QUERY = '热门召回 共用词'
+
+    def test_shared_budget_truncates_unchecked_candidates(self):
+        # TRAP-55: one budget covers every channel; when it is spent, remaining
+        # candidates are truncated without ever reaching the tolerance gate.
+        self._budget_catalog()
+        request = {'at': self.at, 'request': 'budget-1', 'query': self.BUDGET_QUERY,
+                   'facts': self.case['normal']['facts'], 'limit': 6, 'verify_budget': 3}
+        result = self.desk.lookup(request, self.reader)
+        metrics = result['metrics']
+        self.assertEqual(metrics['verification_budget'], 3)
+        self.assertEqual(metrics['budget_truncated'], 2)
+        self.assertEqual(metrics['truncated_candidates'], ['good-0', 'good-1'])
+        self.assertEqual(metrics['considered'], 3)
+        self.assertEqual(metrics['withheld'], 3)
+        self.assertEqual(metrics['eligible'], 0)
+        self.assertEqual(metrics['considered'], metrics['eligible'] + metrics['withheld'])
+
+    def test_already_verified_weights_still_deliver_under_a_tight_budget(self):
+        # TRAP-55: looking deeper than the hot front-rank uses more budget, but
+        # every weight that did pass verification is delivered, not discarded.
+        self._budget_catalog()
+        request = {'at': self.at, 'request': 'budget-2', 'query': self.BUDGET_QUERY,
+                   'facts': self.case['normal']['facts'], 'limit': 6, 'verify_budget': 5}
+        result = self.desk.lookup(request, self.reader)
+        metrics = result['metrics']
+        self.assertEqual(metrics['budget_truncated'], 0)
+        self.assertEqual(metrics['withheld'], 3)
+        self.assertEqual(metrics['eligible'], 2)
+        self.assertEqual([row['key'] for row in result['rows']], ['good-0', 'good-1'])
+        self.assertTrue(all(row['reason'] == 'CERTIFIED' for row in result['rows']))
+
+    def test_default_budget_preserves_full_adjudication(self):
+        self._budget_catalog()
+        result = self.desk.lookup({**self.case['normal'], 'request': 'budget-3',
+                                   'query': self.BUDGET_QUERY}, self.reader)
+        self.assertEqual(result['metrics']['verification_budget'], 24)
+        self.assertEqual(result['metrics']['budget_truncated'], 0)
+        self.assertEqual(result['metrics']['considered'], 5)
+
+    def test_verify_budget_is_range_checked(self):
+        self.install_catalog()
+        with self.assertRaisesRegex(Problem, 'INTEGER_OUT_OF_RANGE'):
+            self.desk.lookup({**self.case['normal'], 'verify_budget': 0}, self.reader)
+        with self.assertRaisesRegex(Problem, 'INTEGER_OUT_OF_RANGE'):
+            self.desk.lookup({**self.case['normal'], 'verify_budget': 101}, self.reader)
